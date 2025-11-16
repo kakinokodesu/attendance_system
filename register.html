@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Student</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* Placeholder สำหรับกล้อง */
+        .camera-feed {
+            height: 300px; /* ปรับขนาดได้ตามจอ Pi */
+            background-color: #343a40;
+            border-radius: .375rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body class="bg-light">
+
+    <div class="container-fluid my-4">
+        <div class="card shadow border-0">
+            <div class="card-header bg-primary text-white p-3">
+                <h2 class="mb-0">Register Student</h2>
+            </div>
+            <div class="card-body p-4">
+                
+                <div class="row g-4">
+                    <div class="col-lg-4">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-body d-flex flex-column">
+                                <h5>1. Select Student</h5>
+                                <label for="studentSelect" class="form-label mt-2">Student ID:</label>
+                                <select class="form-select form-select-lg" id="studentSelect">
+                                    <option selected disabled>-- Choose from Admin DB --</option>
+                                    <option value="65001">65001 - John Doe</option>
+                                    <option value="65002">65002 - Jane Smith</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-body">
+                                <h5>2. Capture Face</h5>
+                                <div class="camera-feed mb-3" id="cameraFeed">
+                                    [Camera Placeholder]
+                                </div>
+                                <div class="progress" role="progressbar" style="height: 25px">
+                                    <div class="progress-bar" id="captureProgress" style="width: 0%">0/200</div>
+                                </div>
+                                <button class="btn btn-primary w-100 mt-3" id="btnCapture">
+                                    📸 Start Capture (200 images)
+                                </button>
+                                <button class="btn btn-outline-danger w-100 mt-2" id="btnClearCapture">
+                                    Clear Captured Data
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-body">
+                                <h5>3. Get Phone ID (ESP32)</h5>
+                                <label for="phoneIdField" class="form-label mt-2">Unique Phone ID:</label>
+                                <input type="text" class="form-control form-control-lg bg-white" 
+                                       id="phoneIdField" placeholder="Waiting for sensor..." readonly>
+                                <button class="btn btn-info w-100 mt-3" id="btnGetPhoneId">
+                                    📱 Get Unique ID
+                                </button>
+                                <button class="btn btn-outline-secondary w-100 mt-2" id="btnClearId">
+                                    Clear ID Field
+                                </button>
+                                <div class="alert alert-warning mt-3 mb-0">
+                                    Place phone very close to the ESP32 sensor.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <a href="index.html" class="btn btn-secondary btn-lg">
+                        &laquo; Back to Main
+                    </a>
+                    <button class="btn btn-success btn-lg" id="btnSave">
+                        💾 Save & Train Model
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // นี่คือ JavaScript 'จำลอง' การทำงาน (Frontend)
+        // การทำงานจริงต้องใช้ fetch() ส่งคำสั่งไปหา Python Backend
+        
+        // ปุ่มลบข้อมูลกล้อง
+        document.getElementById('btnClearCapture').onclick = () => {
+            // ส่งคำสั่ง fetch('/api/clear-images', { studentId: ... }) ไปหา Backend
+            document.getElementById('captureProgress').style.width = '0%';
+            document.getElementById('captureProgress').innerText = '0/200';
+            alert('Cleared image folder (simulated)');
+        };
+
+        // ปุ่มลบ ID มือถือ
+        document.getElementById('btnClearId').onclick = () => {
+            document.getElementById('phoneIdField').value = '';
+        };
+
+        // ปุ่มรับ ID มือถือ
+        document.getElementById('btnGetPhoneId').onclick = () => {
+            document.getElementById('phoneIdField').value = 'Scanning...';
+            // ส่งคำสั่ง fetch('/api/get-esp32-id') ไปหา Backend
+            setTimeout(() => {
+                document.getElementById('phoneIdField').value = 'ESP_ID_' + Math.random().toString(16).substring(2, 10);
+            }, 2000); // จำลองการรอ 2 วินาที
+        };
+
+        // ปุ่ม Save
+        document.getElementById('btnSave').onclick = () => {
+            const studentId = document.getElementById('studentSelect').value;
+            const phoneId = document.getElementById('phoneIdField').value;
+            alert(`Saving...\nStudent: ${studentId}\nPhone ID: ${phoneId}\n(Now calling backend to run train.py and update DB)`);
+            // ส่งคำสั่ง fetch('/api/save-register', { studentId, phoneId })
+            // Backend จะไปรัน train.py และอัปเดต DB (hasFace=1, uniqueId=...)
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
